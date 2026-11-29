@@ -667,15 +667,15 @@ pub async fn serve(app : App, port : Int32) -> Unit {
   }
   let last_seen = Ref(@env.now())
   @async.with_task_group(group => {
+    // A failing task of the group cancels the others, so the engine exits
+    // when it has been idle for too long instead of holding a closed port.
     group.spawn_bg(() => {
       let limit = (IDLE_HOURS * 3600 * 1000).to_uint64()
-      let mut running = true
-      while running {
+      for ;; {
         @async.sleep(60 * 1000)
         let idle = @env.now() - last_seen.val
         if idle > limit {
-          server.close()
-          running = false
+          fail("the engine has been idle for too long")
         }
       }
     })

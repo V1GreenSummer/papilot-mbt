@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.2] - 2026-11-29
+
+### Fixed
+
+- After the idle timeout the engine closed the port but kept running, so the
+  service looked alive while it answered nothing. It now exits, and a
+  supervisor can start it again.
+
 ## [0.1.1] - 2026-11-22
 
 ### Added
